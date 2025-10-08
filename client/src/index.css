@@ -1,0 +1,87 @@
+@import url("https://fonts.googleapis.com/css2?family=Exile&family=League+Spartan&family=Martel+Sans:wght@200;300;400;600;700;800;900&family=Outfit:wght@100..900&family=Sarabun:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800&display=swap");
+
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  } /* Base styles go here */
+}
+
+::-webkit-scrollbar {
+  display: none;
+}
+
+* {
+  font-family: "Outfit";
+}
+
+/* Rich-text job description styling */
+.rich-text {
+  font-size: 15px;
+  line-height: 1.7;
+  color: #444444;
+}
+
+/* Paragraphs */
+.rich-text p {
+  margin-bottom: 16px;
+  font-size: 15px;
+  color: #444444;
+}
+
+/* Headings */
+.rich-text h1 {
+  font-size: 28px;
+  font-weight: 700;
+  color: #111111;
+  margin: 24px 0 16px 0;
+}
+
+.rich-text h2 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #222222;
+  margin: 20px 0 12px 0;
+}
+
+.rich-text h3 {
+  font-size: 18px;
+  font-weight: 600;
+  color: #333333;
+  margin: 16px 0 10px 0;
+}
+
+.rich-text h4 {
+  font-size: 16px;
+  font-weight: 500;
+  color: #444444;
+  margin: 12px 0 8px 0;
+}
+
+/* Ordered Lists */
+.rich-text ol {
+  padding-left: 20px;
+  margin-bottom: 20px;
+  color: #444444;
+}
+
+.rich-text ol li {
+  margin-bottom: 10px;
+  line-height: 1.6;
+  font-size: 15px;
+}
+
+/* Unordered Lists */
+.rich-text ul {
+  padding-left: 20px;
+  margin-bottom: 20px;
+  color: #444444;
+  list-style-type: disc;
+}
+
+.rich-text ul li {
+  margin-bottom: 10px;
+  line-height: 1.6;
+  font-size: 15px;
+}
