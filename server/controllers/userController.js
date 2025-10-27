@@ -48,7 +48,7 @@ export const applyForJob = async(req, res) => {
     }
 }
 
-//Get all applied applications
+//Getting all applied applications
 export const getUserJobApplications = async(req, res) => {
     try {
         const userId = req.auth().userId;

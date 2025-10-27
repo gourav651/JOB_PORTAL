@@ -1,9 +1,26 @@
-import React from "react";
+import React, { useContext, useEffect } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { assets } from "../assets/assets";
+import { AppContext } from "../context/AppContext";
 
 const Dashboard = () => {
   const navigate = useNavigate();
+  const {companyData,setCompanyData,setCompanyToken} = useContext(AppContext);
+
+  //Function to handle logout
+  const logout = ()=>{
+    setCompanyToken(null);
+    setCompanyData(null);
+    localStorage.removeItem("companyToken");
+    navigate("/");
+  }
+
+  useEffect(()=>{
+    if(companyData){
+      navigate('/dashboard/manage-jobs');
+    }
+  },[companyData])
+
   return (
     <div className="min-h-screen">
       {/* Navbar for recruiter panel */}
@@ -15,29 +32,33 @@ const Dashboard = () => {
             src={assets.logo}
             alt=""
           />
-          <div className="flex items-center gap-3">
-            <p className="max-sm:hidden">Welcome to my website</p>
+
+          {companyData && (
+            <div className="flex items-center gap-3">
+            <p className="max-sm:hidden">Welcome, {companyData.name} </p>
             <div className="relative group">
               <img
                 className="w-8 border rounded-full"
-                src={assets.company_icon}
+                src={companyData.image}
                 alt=""
               />
               <div className="absolute hidden group-hover:block top-0 right-0 z-10 text-black rounded pt-12">
                 <ul className="list-none m-2 p-2 bg-white rounded-md text-sm">
-                  <li className="py-1 px-2 cursor-pointer pr-10">Logout</li>
+                  <li onClick={logout} className="py-1 px-2 cursor-pointer pr-10">Logout</li>
                 </ul>
               </div>
             </div>
           </div>
+          )}
+          
         </div>
       </div>
-
+ 
       <div className="flex items-start">
         {/* left sidebar with option to add jobs, manage jobs and view applications*/}
        <div className="min-h-screen border-r w-64 flex-shrink-0">
           <ul className='flex flex-col items-start pt-5 text-gray-800'>
-            <NavLink className={({isActive})=>`flex items-center justify-start p-3 sm:px-6 gap-2 w-full hover:bg-gray-100 ${isActive && 'bg-blue-100 border-r-4 border-blue-500'}`} to={"/dashboard/add-job"}>
+            <NavLink className={({isActive})=>`flex items-center justify-start p-3 sm:px-6 gap-2 w-full hover:bg-gray-100 ${isActive && 'bg-blue-100 border-r-4 border-blue-500'}`} to={"/dashboard/postJob"}>
               <img className="min-w-4" src={assets.add_icon} alt="" />
               <p className="max-sm:hidden whitespace-nowrap">Add Job</p>
             </NavLink>
