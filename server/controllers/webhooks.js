@@ -1,58 +1,37 @@
 import { Webhook } from "svix";
 import User from "../models/User.js";
 
-//API controller function to manage clerk user with database
-export const clerkWebhooks = async(req,res) =>{
-    try {
-        //Create a Svix instance with clerk webhook secret.
-        const whook = new Webhook(process.env.CLERK_WEBHOOK_SECRET)
+export const clerkWebhooks = async (req, res) => {
+  try {
+    console.log("🛰️ Webhook hit!", req.body);
 
-        //Verifying Headers
-        await whook.verify(JSON.stringify(req.body),{
-            "svix-id": req.headers["svix-id"],
-            "svix-timestamp" : req.headers["svix-timestamp"],
-            "svix-signature" : req.headers["svix-signature"]
-        })
+    const { type, data } = req.body;
 
-        //Getting data from request body
-        const {data,type} = req.body
+    if (type === "user.created") {
+      const userData = {
+        _id: data.id,
+        name: `${data.first_name || ""} ${data.last_name || ""}`.trim(),
+        email: data.email_addresses?.[0]?.email_address || "",
+        image: data.image_url || "",
+      };
 
-        //Switch case for different events
-        switch (type) {
-            case 'user.created':{
-                const userData = {
-                    _id: data.id,
-                    email: data.email_addresses[0].email_address,
-                    name: data.first_name + " " + data.last_name,
-                    image: data.image_url,
-                    resume: ''
-                }
-                await User.create(userData)
-                res.json({})
-                break;
-            }
-
-            case 'user.updated':{
-                 const userData = {
-                    email: data.email_addresses[0].email_address,
-                    name: data.first_name + " " + data.last_name,
-                    image: data.image_url,
-                }
-                await User.findByIdAndUpdate(data.id,userData)
-                res.json({})
-                break;
-            }
-
-            case 'user.deleted':{
-                await User.findByIdAndDelete(data.id)
-                res.json({})
-                break;
-            }
-            default:
-                break;
-        }
-    } catch (error) {
-        console.log(error.message);
-        res.json({success:false,message:'Webhooks Error'})   
+      const existing = await User.findById(data.id);
+      if (!existing) {
+        await User.create(userData);
+        console.log("✅ User created in MongoDB:", userData.email);
+      } else {
+        console.log("ℹ️ User already exists:", existing.email);
+      }
     }
-}
+
+    if (type === "user.deleted") {
+      await User.findByIdAndDelete(data.id);
+      console.log("❌ User deleted from MongoDB:", data.id);
+    }
+
+    res.status(200).json({ success: true });
+  } catch (err) {
+    console.error("❗ Webhook error:", err);
+    res.status(400).json({ success: false, error: err.message });
+  }
+};

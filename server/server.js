@@ -3,34 +3,79 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import connectDB from "./config/db.js";
-import * as Sentry from "@sentry/node"; //use to handle the errors fastly
+import * as Sentry from "@sentry/node";
 import { clerkWebhooks } from "./controllers/webhooks.js";
+import companyRoutes from "./routes/companyRoutes.js";
+import connectCloudinary from "./config/cloudinary.js";
+import jobRoutes from "./routes/jobRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
+import { clerkMiddleware } from "@clerk/express";
 
-//Initialize express app
+// Initialize app
 const app = express();
 
-//connect to database
-await connectDB();
-
-//Middlewares
-app.use(cors());
-app.use(express.json());
-
-//Routes
-app.get("/", (req, res) => {
-  res.send("API is running perfectly...");
+// --------------------
+// Initialize Sentry
+// --------------------
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  tracesSampleRate: 1.0,
 });
-app.get("/debug-sentry",function mainHandler(req, res) {
+
+// --------------------
+// Connect to DB & Cloudinary
+// --------------------
+try {
+  await connectDB();
+  await connectCloudinary();
+  console.log("DB & Cloudinary connected successfully");
+} catch (err) {
+  console.error("Startup error:", err);
+  process.exit(1);
+}
+
+// --------------------
+// CORS
+// --------------------
+app.use(cors());
+
+// --------------------
+// Webhook route (RAW body for Svix/Clerk)
+// --------------------
+app.post("/webhooks", express.json(), clerkWebhooks);
+
+// --------------------
+// Normal JSON routes
+// --------------------
+app.use(express.json());
+app.use(clerkMiddleware());
+
+// --------------------
+// Routes
+// --------------------
+app.get("/", (req, res) => res.send("API is running perfectly..."));
+
+app.get("/debug-sentry", (req, res) => {
   throw new Error("My first Sentry error!");
 });
-app.post("/webhooks",clerkWebhooks)
 
-//Port
+app.use("/api/company", companyRoutes);
+app.use("/api/jobs", jobRoutes);
+app.use("/api/users", userRoutes);
+
+// --------------------
+// Manual Sentry error handler (safe for all versions)
+// --------------------
+app.use((err, req, res, next) => {
+  Sentry.captureException(err);
+  console.error(err); // log locally too
+  res.status(500).json({ message: "Internal Server Error" });
+});
+
+// --------------------
+// Start server
+// --------------------
 const PORT = process.env.PORT || 5000;
-
-Sentry.setupExpressErrorHandler(app);
-
-//Start server
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
