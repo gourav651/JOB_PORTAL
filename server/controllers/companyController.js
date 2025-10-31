@@ -133,7 +133,20 @@ export const postJob = async (req, res) => {
 }
 
 //Get Company job applicants
-export const getJobApplicants = async (req, res) => {};
+export const getJobApplicants = async (req, res) => {
+  try{
+    const companyId = req.company._id
+
+    //Find job applications for jobs posted by this company
+    const applications = await JobApplication.find({companyId})
+    .populate('userId','name image resume')
+    .populate('jobId','title locaton category level salary')
+    .exec()
+     return res.json({success:true,applications}) 
+  }catch(error){
+    res.json({success:false,message:error.message})
+  }
+};
 
 //Get company posted jobs
 // Get company posted jobs
@@ -166,7 +179,17 @@ export const getPostedJobs = async (req, res) => {
 
 
 //Change job application status
-export const changeApplicationStatus = async (req, res) => {};
+export const changeApplicationStatus = async (req, res) => {
+  try {
+    const {id,status} = req.body
+  //find job application by id and update status
+  await JobApplication.findByIdAndUpdate({_id: id},{status})
+  res.json({success:true,message:"Status updated successfully"})
+
+  } catch (error) {
+    res.json({success:false,message:error.message})  
+  }
+};  
 
 //change job visibility
 export const changeJobVisibility = async (req, res) => {

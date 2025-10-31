@@ -86,6 +86,24 @@ const { getToken } = useAuth();
   }
 };
 
+  //Function to fetch user's applied applications data
+  const fetchUserApplications = async ()=>{
+    try {
+      const token = await getToken();
+
+      const { data } = await axios.get(`${backendUrl}/api/users/user-applications`,
+        {headers: {Authorization : `Bearer ${token}`}}
+      )
+      if(data.success){
+        setUserApplications(data.applications)
+      }else{
+          toast.error(data.message)
+      }
+    } catch (error) {
+      toast.error(error.message)
+    }
+  }
+
 
   // Load token on mount
   useEffect(() => {
@@ -102,9 +120,11 @@ const { getToken } = useAuth();
 
   useEffect(() => {
     if(user){
-      fetchUserData();
+      fetchUserData()
+      fetchUserApplications()
     }
   },[user]);
+
   return (
     <AppContext.Provider
       value={{
@@ -114,7 +134,6 @@ const { getToken } = useAuth();
         setIsSearched,
         jobs,
         setJobs,
-        fetchCompanyJobs,
         showRecruiterLogin,
         setShowRecruiterLogin,
         companyToken,
@@ -122,6 +141,12 @@ const { getToken } = useAuth();
         companyData,
         setCompanyData,
         backendUrl,
+        userData,
+        setUserData,
+        userApplications,
+        setUserApplications,
+        fetchUserData,
+        fetchUserApplications,
       }}
     >
       {children}

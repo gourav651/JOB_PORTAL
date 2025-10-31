@@ -1,11 +1,21 @@
+// controllers/webhooks.js
 import { Webhook } from "svix";
 import User from "../models/User.js";
 
 export const clerkWebhooks = async (req, res) => {
   try {
-    console.log("🛰️ Webhook hit!", req.body);
+    const wh = new Webhook(process.env.CLERK_WEBHOOK_SECRET);
 
-    const { type, data } = req.body;
+    // 👇 Verify signature & parse event
+    const evt = wh.verify(req.body, {
+      "svix-id": req.headers["svix-id"],
+      "svix-timestamp": req.headers["svix-timestamp"],
+      "svix-signature": req.headers["svix-signature"],
+    });
+
+    console.log("🛰️ Clerk event received:", evt.type);
+
+    const { type, data } = evt;
 
     if (type === "user.created") {
       const userData = {

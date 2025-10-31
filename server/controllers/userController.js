@@ -71,19 +71,33 @@ export const getUserJobApplications = async(req, res) => {
 //Update user profile(resume)
 export const updateUserResume = async (req, res) => {
   try {
-    const userId = req.auth().userId;
-    const resumeFile = req.file; // assuming multer middleware
+    console.log("📂 Received update resume request");
+    console.log("req.file:", req.file);
+    console.log("req.auth:", req.auth);
 
-    const userData = await User.findById(userId);
-
-    if (resumeFile) {
-      const resumeUpload = await cloudinary.uploader.upload(resumeFile.path);
-      userData.resume = resumeUpload.secure_url;
+    if (!req.file) {
+      return res.status(400).json({ success: false, message: "No file uploaded" });
     }
 
-    await userData.save();
-    return res.json({ success: true, message: "Resume updated successfully" });
+    const userId = req.auth.userId; // from Clerk
+    if (!userId) {
+      return res.status(400).json({ success: false, message: "User ID missing" });
+    }
+
+    const uploadResult = await cloudinary.v2.uploader.upload(req.file.path, {
+      folder: "resumes",
+      resource_type: "auto",
+    });
+
+    const user = await User.findByIdAndUpdate(
+      userId,
+      { resume: uploadResult.secure_url },
+      { new: true, upsert: true }
+    );
+
+    res.json({ success: true, message: "Resume updated successfully", user });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error("❌ Error in updateUserResume:", error);
+    res.status(500).json({ success: false, message: "Server error", error: error.message });
   }
 };
